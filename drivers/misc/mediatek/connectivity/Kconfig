@@ -1,5 +1,6 @@
 config MTK_COMBO
 	tristate "MediaTek Connectivity Combo Chip Support"
+	select BT
 	help
 	  MTK connectivity combo chip driver for MT66xx
 	  This config
@@ -172,6 +173,14 @@ config MTK_COMBO_CHIP_CONSYS_6781
 	  is
 	  MT6781(BT/WIFI/GPS/FM combo chip)
 
+config MTK_COMBO_CHIP_CONSYS_6785
+	bool "MTK MT6785 combo chip support"
+	help
+	  this config is used to decided SOC consys version
+	  in current platform
+	  is
+	  MT6785(BT/WIFI/GPS/FM combo chip)
+
 config MTK_COMBO_CHIP_CONSYS_6833
 	bool "MTK MT6833 combo chip support"
 	help
@@ -180,6 +189,21 @@ config MTK_COMBO_CHIP_CONSYS_6833
 	  is
 	  MT6833(BT/WIFI/GPS/FM combo chip)
 
+config MTK_COMBO_CHIP_CONSYS_6853
+	bool "MTK MT6853 combo chip support"
+	help
+	  this config is used to decided SOC consys version
+	  in current platform
+	  is
+	  MT6853(BT/WIFI/GPS/FM combo chip)
+
+config MTK_COMBO_CHIP_CONSYS_6873
+	bool "MTK MT6873 combo chip support"
+	help
+	  this config is used to decided SOC consys version
+	  in current platform
+	  is
+	  MT6873(BT/WIFI/GPS/FM combo chip)
 
 config MTK_COMBO_CHIP_CONSYS_6877
 	bool "MTK MT6877 combo chip support"
@@ -188,6 +212,14 @@ config MTK_COMBO_CHIP_CONSYS_6877
 	  in current platform
 	  is
 	  MT6877(BT/WIFI/GPS/FM combo chip)
+
+config MTK_COMBO_CHIP_CONSYS_6885
+	bool "MTK MT6885 combo chip support"
+	help
+	  this config is used to decided SOC consys version
+	  in current platform
+	  is
+	  MT6885(BT/WIFI/GPS/FM combo chip)
 
 config MTK_COMBO_CHIP_CONSYS_6893
 	bool "MTK MT6893 combo chip support"
@@ -206,6 +238,7 @@ config MTK_COMBO_CHIP
 	default "MT6630" if MTK_COMBO_CHIP_MT6630
 	default "MT6632" if MTK_COMBO_CHIP_MT6632
 	default "MT7668" if MTK_COMBO_CHIP_MT7668
+	default "MT7663" if MTK_COMBO_CHIP_MT7663
 	default "CONSYS_6757" if MTK_COMBO_CHIP_CONSYS_6757
 	default "CONSYS_6763" if MTK_COMBO_CHIP_CONSYS_6763
 	default "CONSYS_6758" if MTK_COMBO_CHIP_CONSYS_6758
@@ -219,7 +252,11 @@ config MTK_COMBO_CHIP
 	default "CONSYS_6768" if MTK_COMBO_CHIP_CONSYS_6768
 	default "CONSYS_6779" if MTK_COMBO_CHIP_CONSYS_6779
 	default "CONSYS_6781" if MTK_COMBO_CHIP_CONSYS_6781
+	default "CONSYS_6785" if MTK_COMBO_CHIP_CONSYS_6785
 	default "CONSYS_6833" if MTK_COMBO_CHIP_CONSYS_6833
+	default "CONSYS_6853" if MTK_COMBO_CHIP_CONSYS_6853
+	default "CONSYS_6873" if MTK_COMBO_CHIP_CONSYS_6873
+	default "CONSYS_6885" if MTK_COMBO_CHIP_CONSYS_6885
 	default "CONSYS_6893" if MTK_COMBO_CHIP_CONSYS_6893
 	default "CONSYS_6877" if MTK_COMBO_CHIP_CONSYS_6877
 	help
@@ -336,7 +373,7 @@ config MTK_CONN_LTE_IDC_SUPPORT
 menuconfig GPS
 	tristate "GPS drivers"
 	default n
-	---help---
+	help
 	  Say Y here for supporting GPS.
 
 config MTK_GPS_SUPPORT
@@ -413,6 +450,15 @@ config MTK_CONN_MT3337_CHIP_SUPPORT
 	  it is powered on by new gps driver.
 	  Otherwise we must close this config.
 
+config MTK_COMBO_CHIP_MT7663
+	bool "MT7663"
+	default n
+	help
+	  this config is used to decided combo chip version
+	  in current platform
+	  is
+	  MT7663
+
 config MTK_CONNSYS_DEDICATED_LOG_PATH
 	bool "Enable connsys log using dedicated path"
 	default n
@@ -422,3 +468,17 @@ config MTK_CONNSYS_DEDICATED_LOG_PATH
 	     from connsys (by EMI or other specific path)
 	  2. The scope may include (but not limited) Wi-Fi firmware log,
 	     BT firmware log, GPS firmware log etc.
+
+config WLAN_DRV_BUILD_IN
+    bool "Build Wlan module in kernel"
+    help
+      This will build the wlan driver and the corresponding componenets
+      into the kernel.
+      If unsure say n
+
+config MTK_EXTRA_CONN_DRV_BUILD_IN
+    bool "Build connectivity module in kernel"
+    help
+      This will build FM, GPS, BT, connfem driver and the
+      corresponding componenets into the kernel.
+      If unsure say n

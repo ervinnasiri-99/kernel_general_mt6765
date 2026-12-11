@@ -203,3 +203,9 @@ config TOUCHSCREEN_GOODIX_BRL
 source "drivers/input/touchscreen/mediatek/goodix_berlin_driver/Kconfig"
 
 endif
+
+config TOUCHSCREEN_NT36xxx_HOSTDL_SPI
+	bool "Novatek NT36xxx SPI HostDL touchscreen"
+	default n
+	help
+	  Say Y here to enable Novatek NT36525/NT36xxx SPI HostDL touchscreen driver.

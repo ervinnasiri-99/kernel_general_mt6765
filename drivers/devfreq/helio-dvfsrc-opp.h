@@ -13,7 +13,7 @@
 #elif defined(CONFIG_MACH_MT6768)
 #include <helio-dvfsrc-opp-mt6768.h>
 #elif defined(CONFIG_MACH_MT6765)
-#include <helio-dvfsrc-opp-mt6765.h>
+#include <linux/soc/mediatek/mtk-pm-qos.h>
 #elif defined(CONFIG_MACH_MT6785)
 	#if defined(CONFIG_MTK_DVFSRC_MT6781_PRETEST)
 	#include <helio-dvfsrc-opp-v6781.h>
@@ -41,7 +41,7 @@
 #elif defined(CONFIG_MACH_MT6781)
 #include <helio-dvfsrc-opp-v6781.h>
 #else
-#include <helio-dvfsrc-opp-mt67xx.h>
+#include <linux/soc/mediatek/mtk-pm-qos.h>
 #endif
 
 #if defined(CONFIG_MACH_MT6768) || defined(CONFIG_MACH_MT6785) \

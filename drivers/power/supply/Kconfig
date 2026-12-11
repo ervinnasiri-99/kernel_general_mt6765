@@ -807,6 +807,15 @@ config CHARGER_BQ25601
 	  It depends on
 	  the config MTK_CHARGER.
 
+config MTK_CW2015_SUPPORT
+	bool "CellWise CW2015 fuel gauge support"
+	default n
+
+config MTK_CW2015_SUPPORT_OF
+	bool "CellWise CW2015 device tree support"
+	depends on MTK_CW2015_SUPPORT
+	default y
+
 if MACH_MT6768
 source "drivers/power/supply/mediatek/battery/Kconfig"
 source "drivers/power/supply/mediatek/charger/Kconfig"

@@ -1,3 +1,4 @@
+extern struct LCM_DRIVER nt36525_hdp_dsi_vdo_boe_drip_incell_lcm_drv;
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * Copyright (c) 2019 MediaTek Inc.
