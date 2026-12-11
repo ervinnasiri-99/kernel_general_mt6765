@@ -437,7 +437,7 @@ return:
 static int32_t nvt_dump_partition(void)
 {
 	uint32_t list = 0;
-	char *name;
+	char *name __maybe_unused;
 	uint32_t SRAM_addr, size;
 	uint32_t i = 0;
 	uint16_t len = 0;
@@ -563,7 +563,7 @@ return:
 static int32_t nvt_write_firmware(const u8 *fwdata, size_t fwsize)
 {
 	uint32_t list = 0;
-	char *name;
+	char *name __maybe_unused;
 	uint32_t BIN_addr, SRAM_addr, size;
 	int32_t ret = 0;
 

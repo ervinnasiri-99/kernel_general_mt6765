@@ -7,7 +7,7 @@
 
 #include "lcm_drv.h"
 #ifndef BUILD_LK
-static inline int PMU_REG_MASK(unsigned char addr, unsigned char val, unsigned char mask) { (void)addr; (void)mask; if (val) display_bias_enable(); else display_bias_disable(); return 0; }
+static inline int PMU_REG_MASK(unsigned char addr, unsigned char val, unsigned char mask) { (void)mask; if (addr == 0xB1) { if (val) display_bias_enable(); else display_bias_disable(); } return 0; }
 #endif
 
 
