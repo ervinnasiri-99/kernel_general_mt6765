@@ -378,7 +378,7 @@ void mt_gpufreq_enable_MTCMOS(bool bEnableHWAPM)
 		gpufreq_perr("@%s: failed when enable mtcmos_mfg\n",
 		__func__);
 
-	if (!bEnableHWAPM) {
+	if (true) { /* G510: always power mtcmos_mfg_core0 */
 		if (clk_prepare_enable(g_clk->mtcmos_mfg_core0))
 			gpufreq_perr(
 			"@%s: failed when enable mtcmos_mfg_core0\n",
