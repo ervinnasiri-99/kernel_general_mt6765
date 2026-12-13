@@ -1,3 +1,4 @@
+#include <linux/kexec.h>
 // SPDX-License-Identifier: GPL-2.0
 
 /*
@@ -231,6 +232,7 @@ static int mt6370_bled_fled_get_strobe_timeout_sel(struct rt_fled_dev *fled_dev)
 
 static void mt6370_bled_fled_shutdown(struct rt_fled_dev *fled_dev)
 {
+	if (kexec_in_progress) return;
 	mt6370_bled_fled_set_mode(fled_dev, FLASHLIGHT_MODE_OFF);
 }
 

@@ -1,3 +1,4 @@
+#include <linux/kexec.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (C) 2018 MediaTek Inc.
@@ -533,6 +534,7 @@ static void mt65xx_leds_shutdown(struct platform_device *pdev)
 {
 	int i;
 	struct nled_setting led_tmp_setting = { NLED_OFF, 0, 0 };
+	if (kexec_in_progress) return;
 
 	pr_debug("Turn off backlight\n");
 
