@@ -766,6 +766,8 @@ typedef struct RGXFWIF_FWCOMMONCONTEXT_
 	IMG_UINT32				ui32ServerCommonContextID;			/*!< the Server Common Context */
 	IMG_UINT32				ui32PID;							/*!< associated process ID */
 
+	IMG_BOOL				bGeomOOMDisabled;					/*!< MTK A12 rgx.fw ABI: keeps eDM at offset 108 (0x6c) */
+
 	/* Statistic updates waiting to be passed back to the host... */
 	IMG_BOOL				bStatsPending;						/*!< True when some stats are pending */
 	IMG_INT32				i32StatsNumStores;					/*!< Number of stores on this context since last update */

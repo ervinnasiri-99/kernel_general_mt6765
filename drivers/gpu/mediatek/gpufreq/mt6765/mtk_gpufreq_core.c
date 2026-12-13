@@ -155,6 +155,8 @@ static struct g_opp_table_info g_opp_table_segment3[] = {
 GPUOP(SEG3_GPU_DVFS_FREQ0, SEG3_GPU_DVFS_VOLT0, SEG3_GPU_DVFS_VSRAM0, 0),
 GPUOP(SEG3_GPU_DVFS_FREQ1, SEG3_GPU_DVFS_VOLT1, SEG3_GPU_DVFS_VSRAM1, 1),
 GPUOP(SEG3_GPU_DVFS_FREQ2, SEG3_GPU_DVFS_VOLT2, SEG3_GPU_DVFS_VSRAM2, 2),
+GPUOP(SEG3_GPU_DVFS_FREQ3, SEG3_GPU_DVFS_VOLT3, SEG3_GPU_DVFS_VSRAM3, 3),
+GPUOP(SEG3_GPU_DVFS_FREQ4, SEG3_GPU_DVFS_VOLT4, SEG3_GPU_DVFS_VSRAM4, 4),
 };
 static struct g_opp_table_info g_opp_table_segment4[] = {
 GPUOP(SEG4_GPU_DVFS_FREQ0, SEG4_GPU_DVFS_VOLT0, SEG4_GPU_DVFS_VSRAM0, 0),
@@ -203,6 +205,7 @@ static unsigned int g_fixed_vsram_volt_idx;
 static unsigned int g_fixed_freq;
 static unsigned int g_fixed_volt;
 static unsigned int g_max_limited_idx;
+static unsigned int g_user_max_limited_idx = 1;
 static unsigned int g_pbm_limited_power;
 static unsigned int g_thermal_protect_power;
 static unsigned int g_vgpu_sfchg_rrate;
@@ -378,7 +381,7 @@ void mt_gpufreq_enable_MTCMOS(bool bEnableHWAPM)
 		gpufreq_perr("@%s: failed when enable mtcmos_mfg\n",
 		__func__);
 
-	if (true) { /* G510: always power mtcmos_mfg_core0 */
+	if (!bEnableHWAPM) {
 		if (clk_prepare_enable(g_clk->mtcmos_mfg_core0))
 			gpufreq_perr(
 			"@%s: failed when enable mtcmos_mfg_core0\n",
@@ -1371,7 +1374,54 @@ PROC_FOPS_RO(gpufreq_opp_dump);
 PROC_FOPS_RO(gpufreq_power_dump);
 PROC_FOPS_RW(gpufreq_opp_freq);
 PROC_FOPS_RO(gpufreq_var_dump);
+
+static int mt_gpufreq_max_freq_proc_show(struct seq_file *m, void *v)
+{
+	unsigned int idx = (g_opp_idx_num > 0 && g_user_max_limited_idx < g_opp_idx_num) ?
+		g_user_max_limited_idx : 0;
+	seq_printf(m, "%u\n", g_opp_table[idx].gpufreq_khz);
+	return 0;
+}
+
+static ssize_t mt_gpufreq_max_freq_proc_write(struct file *file,
+		const char __user *buffer, size_t count, loff_t *data)
+{
+	char buf[32];
+	unsigned int len = 0;
+	unsigned int freq = 0;
+	unsigned int idx = 0;
+	unsigned int i;
+
+	len = (count < (sizeof(buf) - 1)) ? count : (sizeof(buf) - 1);
+	if (copy_from_user(buf, buffer, len))
+		return -EFAULT;
+	buf[len] = '\0';
+
+	if (kstrtouint(buf, 10, &freq))
+		return -EINVAL;
+
+	if (freq == 0)
+		freq = 800000;
+
+	mutex_lock(&mt_gpufreq_power_lock);
+	idx = g_opp_idx_num - 1;
+	for (i = 0; i < g_opp_idx_num; i++) {
+		if (g_opp_table[i].gpufreq_khz <= freq) {
+			idx = i;
+			break;
+		}
+	}
+	g_user_max_limited_idx = idx;
+	__mt_gpufreq_update_max_limited_idx();
+	if (g_cur_opp_idx < g_max_limited_idx)
+		mt_gpufreq_target(g_max_limited_idx);
+	mutex_unlock(&mt_gpufreq_power_lock);
+
+	return count;
+}
+
 PROC_FOPS_RW(gpufreq_fixed_freq_volt);
+PROC_FOPS_RW(gpufreq_max_freq);
 static int __mt_gpufreq_create_procfs(void)
 {
 	struct proc_dir_entry *dir = NULL;
@@ -1390,6 +1440,7 @@ static int __mt_gpufreq_create_procfs(void)
 		PROC_ENTRY(gpufreq_opp_freq),
 		PROC_ENTRY(gpufreq_var_dump),
 		PROC_ENTRY(gpufreq_fixed_freq_volt),
+		PROC_ENTRY(gpufreq_max_freq),
 	};
 
 	dir = proc_mkdir("gpufreq", NULL);
@@ -1902,6 +1953,10 @@ static void __mt_gpufreq_update_max_limited_idx(void)
 		}
 	}
 
+	if (g_opp_idx_num > 0 && g_user_max_limited_idx < g_opp_idx_num &&
+	    g_user_max_limited_idx > limited_idx)
+		limited_idx = g_user_max_limited_idx;
+
 	g_max_limited_idx = limited_idx;
 
 	gpufreq_pr_debug("@%s: g_max_limited_idx = %d\n",
@@ -2317,7 +2372,8 @@ static int __mt_gpufreq_pdrv_probe(struct platform_device *pdev)
 	} else if (g_segment_id == MT6765_SEGMENT) {
 		__mt_gpufreq_setup_opp_table(g_opp_table_segment3,
 			ARRAY_SIZE(g_opp_table_segment3));
-		g_fixed_vsram_volt_idx = 2;
+		g_fixed_vsram_volt_idx = 4;
+		__mt_gpufreq_update_max_limited_idx();
 	} else if (g_segment_id == MT6765T_SEGMENT) {
 		__mt_gpufreq_setup_opp_table(g_opp_table_segment4,
 			ARRAY_SIZE(g_opp_table_segment4));

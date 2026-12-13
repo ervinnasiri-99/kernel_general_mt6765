@@ -716,7 +716,69 @@ PROC_FOPS_RW(cpufreq_imax_thermal_protect);
 PROC_FOPS_RW(cpufreq_oppidx);
 PROC_FOPS_RW(cpufreq_freq);
 PROC_FOPS_RW(cpufreq_volt);
+
+static unsigned int g_turbo_big_khz;
+static unsigned int g_turbo_little_khz;
+
+static int cpufreq_turbo_khz_proc_show(struct seq_file *m, void *v)
+{
+	seq_printf(m, "%u %u\n", g_turbo_big_khz, g_turbo_little_khz);
+	return 0;
+}
+
+static ssize_t cpufreq_turbo_khz_proc_write(struct file *file,
+	const char __user *buffer, size_t count, loff_t *pos)
+{
+	char *buf = _copy_from_user_for_proc(buffer, count);
+	unsigned int big_khz = 0, little_khz = 0;
+	struct mt_cpu_dvfs *p_big = id_to_cpu_dvfs(MT_CPU_DVFS_LL);
+	struct mt_cpu_dvfs *p_little = id_to_cpu_dvfs(MT_CPU_DVFS_L);
+	struct pll_ctrl_t *pll_big = p_big ? id_to_pll_ctrl(p_big->Pll_id) : NULL;
+	struct pll_ctrl_t *pll_little = p_little ? id_to_pll_ctrl(p_little->Pll_id) : NULL;
+
+	if (!buf)
+		return -EINVAL;
+
+	if (sscanf(buf, "%u %u", &big_khz, &little_khz) < 1)
+		return -EINVAL;
+
+	if (big_khz > 2500000)
+		big_khz = 2500000;
+	if (big_khz > 0 && big_khz < 2301000)
+		big_khz = 2301000;
+
+	if (little_khz > 2000000)
+		little_khz = 2000000;
+	if (little_khz > 0 && little_khz < 1801000)
+		little_khz = 1801000;
+
+	g_turbo_big_khz = big_khz;
+	g_turbo_little_khz = little_khz;
+
+#ifdef CONFIG_HYBRID_CPU_DVFS
+	if (big_khz == 0 && little_khz == 0) {
+		cpuhvfs_set_turbo_disable(1);
+		cpuhvfs_set_turbo_mode(0, 0, 0);
+		disable_turbo = 1;
+	} else {
+		cpuhvfs_set_turbo_disable(0);
+		cpuhvfs_set_turbo_scale(big_khz ? big_khz : 2301000,
+			p_big ? p_big->opp_tbl[0].cpufreq_volt : 100000);
+		disable_turbo = 0;
+	}
+#endif
+	if (pll_big && pll_big->pll_ops && pll_big->pll_ops->set_armpll_dds)
+		pll_big->pll_ops->set_armpll_dds(pll_big,
+			big_khz ? big_khz : 2301000, 1);
+	if (pll_little && pll_little->pll_ops && pll_little->pll_ops->set_armpll_dds)
+		pll_little->pll_ops->set_armpll_dds(pll_little,
+			little_khz ? little_khz : 1801000, 1);
+
+	return count;
+}
+
 PROC_FOPS_RW(cpufreq_turbo_mode);
+PROC_FOPS_RW(cpufreq_turbo_khz);
 
 int cpufreq_procfs_init(void)
 {
@@ -736,6 +798,7 @@ int cpufreq_procfs_init(void)
 		PROC_ENTRY(cpufreq_power_mode),
 		PROC_ENTRY(cpufreq_sched_disable),
 		PROC_ENTRY(cpufreq_dvfs_time_profile),
+		PROC_ENTRY(cpufreq_turbo_khz),
 #ifdef CCI_MAP_TBL_SUPPORT
 		PROC_ENTRY(cpufreq_cci_map_table),
 		PROC_ENTRY(cpufreq_cci_mode),
