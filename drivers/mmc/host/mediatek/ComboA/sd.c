@@ -1,3 +1,4 @@
+#include <linux/kexec.h>
 // SPDX-License-Identifier: GPL-2.0
 /*
  * Copyright (c) 2019 MediaTek Inc.
@@ -5331,9 +5332,31 @@ static const struct dev_pm_ops msdc_pmops = {
 };
 #endif
 
+static void msdc_drv_shutdown(struct platform_device *pdev)
+{
+	struct msdc_host *host = dev_get_drvdata(&pdev->dev);
+
+	if (!kexec_in_progress || !host || host->id != 0)
+		return;
+
+	pm_runtime_get_sync(&pdev->dev);
+	if (host->clk_ctl)
+		(void)clk_prepare_enable(host->clk_ctl);
+#if defined(CONFIG_MTK_HW_FDE) || defined(CONFIG_MMC_CRYPTO)
+	if (host->aes_clk_ctl)
+		(void)clk_prepare_enable(host->aes_clk_ctl);
+#endif
+	if (host->hclk_ctl)
+		(void)clk_prepare_enable(host->hclk_ctl);
+	msdc_clk_enable_and_stable(host);
+	pr_emerg("msdc0: kept awake for kexec (MSDC_CFG=0x%x)\n",
+		readl(host->base + 0x0));
+}
+
 static struct platform_driver mt_msdc_driver = {
 	.probe = msdc_drv_probe,
 	.remove = msdc_drv_remove,
+	.shutdown = msdc_drv_shutdown,
 	.driver = {
 		.name = DRV_NAME,
 		.owner = THIS_MODULE,

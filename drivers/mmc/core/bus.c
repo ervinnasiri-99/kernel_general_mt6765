@@ -1,3 +1,4 @@
+#include <linux/kexec.h>
 /*
  *  linux/drivers/mmc/core/bus.c
  *
@@ -133,6 +134,7 @@ static void mmc_bus_shutdown(struct device *dev)
 	struct mmc_card *card = mmc_dev_to_card(dev);
 	struct mmc_host *host = card->host;
 	int ret;
+	if (kexec_in_progress) return;
 
 	if (dev->driver && drv->shutdown)
 		drv->shutdown(card);
