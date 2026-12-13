@@ -283,10 +283,19 @@ static int battery_psy_get_property(struct power_supply *psy,
 			break;
 		}
 
-		if (gm->fixed_uisoc != 0xffff)
+		if (gm->fixed_uisoc != 0xffff) {
 			val->intval = gm->fixed_uisoc;
-		else
-			val->intval = bs_data->bat_capacity;
+		} else {
+			struct power_supply *cw = power_supply_get_by_name("cw-bat");
+			union power_supply_propval cw_val;
+			if (cw && power_supply_get_property(cw, POWER_SUPPLY_PROP_CAPACITY, &cw_val) == 0 &&
+			    cw_val.intval >= 0 && cw_val.intval <= 100)
+				val->intval = cw_val.intval;
+			else
+				val->intval = bs_data->bat_capacity;
+			if (cw)
+				power_supply_put(cw);
+		}
 		break;
 	case POWER_SUPPLY_PROP_CURRENT_NOW:
 		val->intval =
